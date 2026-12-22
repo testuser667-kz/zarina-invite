@@ -144,6 +144,7 @@
     <div class="options" data-group="activity">
       <button class="opt" data-value="Бильярд"><span class="ic">🎱</span>Бильярд</button>
       <button class="opt" data-value="Каток"><span class="ic">⛸️</span>Каток</button>
+      <button class="opt" data-value="Поужинать"><span class="ic">🍝</span>Поужинать</button>
       <button class="opt" data-value="custom"><span class="ic">💡</span>Свой вариант</button>
     </div>
     <div class="custom" id="activityCustom">
@@ -156,8 +157,8 @@
   <!-- Шаг 3: еда -->
   <section class="step" data-step="2">
     <div class="emoji">🍰</div>
-    <h2>А потом покушать?</h2>
-    <p class="sub">Куда пойдём после?</p>
+    <h2>Куда пойдём ужинать?</h2>
+    <p class="sub">Расскажи, что тебе нравится</p>
     <div class="options" data-group="food">
       <button class="opt" data-value="Кафе"><span class="ic">☕</span>Кафе</button>
       <button class="opt" data-value="Ресторан"><span class="ic">🍽️</span>Ресторан</button>
@@ -424,9 +425,16 @@
     if (msg) { setErr(current, msg); return; }
     setErr(current, "");
     if (current === 3) renderSummary();
-    go(current + 1);
+    // ужин спрашиваем только если она выбрала «Поужинать»
+    if (current === 1 && !wantsDinner()) go(3);
+    else go(current + 1);
   }));
-  document.querySelectorAll("[data-back]").forEach((b) => b.addEventListener("click", () => go(current - 1)));
+  document.querySelectorAll("[data-back]").forEach((b) => b.addEventListener("click", () => {
+    if (current === 3 && !wantsDinner()) go(1);
+    else go(current - 1);
+  }));
+
+  function wantsDinner() { return state.activity === "Поужинать"; }
 
   function activityStr() { return state.activity === "custom" ? state.activityText : state.activity; }
   function foodStr() { return state.food === "custom" ? state.foodText : state.food; }
@@ -437,9 +445,9 @@
   function renderSummary() {
     const rows = [
       ["🎯 Чем займёмся", activityStr()],
-      ["🍽️ Где покушаем", foodStr()],
-      state.cuisine && ["😋 Любимая еда", state.cuisine],
-      state.place && ["📍 Хочет сходить", state.place],
+      wantsDinner() && ["🍽️ Где поужинаем", foodStr()],
+      wantsDinner() && state.cuisine && ["😋 Любимая еда", state.cuisine],
+      wantsDinner() && state.place && ["📍 Хочет сходить", state.place],
       ["📅 Когда", whenStr()],
     ].filter(Boolean);
     document.getElementById("summary").innerHTML = rows.map(([k, v]) => `<b>${k}:</b> ${esc(v)}`).join("<br>");
@@ -449,11 +457,13 @@
     const lines = [
       "💌 Ответ от Зарины",
       "",
-      "🎯 Активность: " + activityStr(),
-      "🍽️ Еда: " + foodStr(),
+      "🎯 Выбор: " + activityStr(),
     ];
-    if (state.cuisine) lines.push("😋 Любит: " + state.cuisine);
-    if (state.place) lines.push("📍 Хочет сходить: " + state.place);
+    if (wantsDinner()) {
+      lines.push("🍽️ Где: " + foodStr());
+      if (state.cuisine) lines.push("😋 Любит: " + state.cuisine);
+      if (state.place) lines.push("📍 Хочет сходить: " + state.place);
+    }
     lines.push("📅 Когда: " + whenStr());
     if (noCount > 0) lines.push("", `(пыталась нажать «Нет» ${noCount} раз 😏)`);
     return lines.join("\n");
