@@ -284,6 +284,7 @@
     noBtn.textContent = NO_TEXTS[Math.min(noCount, NO_TEXTS.length - 1)];
     const r = noBtn.getBoundingClientRect();
     if (!noBtn.classList.contains("runaway")) {
+      document.body.appendChild(noBtn); // карточка с backdrop-filter ломает position:fixed
       noBtn.style.left = r.left + "px"; noBtn.style.top = r.top + "px";
       noBtn.classList.add("runaway");
       void noBtn.offsetWidth;
@@ -309,6 +310,7 @@
   function resetNo() {
     noBtn.classList.remove("runaway");
     noBtn.style.left = noBtn.style.top = "";
+    document.getElementById("askRow").appendChild(noBtn);
     noBtn.style.display = current === 0 ? "" : "none";
   }
   noBtn.addEventListener("mouseenter", runAway);
