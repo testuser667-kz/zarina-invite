@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Для Зарины 💕</title>
+<style>
+  :root {
+    --pink: #ff4d8d;
+    --pink-dark: #e0336f;
+    --pink-soft: #ffe1ec;
+    --pink-mid: #ffb3cd;
+    --text: #5a1a33;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    color: var(--text);
+    background: linear-gradient(160deg, #ffd6e7 0%, #ffc2d9 45%, #ffa8c9 100%);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    overflow-x: hidden;
+  }
+  .hearts { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+  .hearts span {
+    position: absolute; bottom: -40px; font-size: 22px; opacity: .55;
+    animation: rise linear infinite;
+  }
+  @keyframes rise {
+    0%   { transform: translateY(0) rotate(0); opacity: 0; }
+    10%  { opacity: .6; }
+    100% { transform: translateY(-115vh) rotate(25deg); opacity: 0; }
+  }
+
+  .card {
+    position: relative; z-index: 1;
+    width: 100%; max-width: 440px;
+    background: rgba(255,255,255,.88);
+    backdrop-filter: blur(8px);
+    border-radius: 28px;
+    padding: 32px 24px 28px;
+    box-shadow: 0 18px 50px rgba(224, 51, 111, .25);
+    text-align: center;
+  }
+  .step { display: none; animation: pop .45s cubic-bezier(.2,.9,.3,1.3); }
+  .step.active { display: block; }
+  @keyframes pop { from { opacity: 0; transform: scale(.92) translateY(12px); } to { opacity: 1; transform: none; } }
+
+  .emoji { font-size: 64px; line-height: 1; margin-bottom: 12px; display: inline-block; animation: beat 1.4s ease-in-out infinite; }
+  @keyframes beat { 0%,100% { transform: scale(1); } 15% { transform: scale(1.15); } 30% { transform: scale(1); } 45% { transform: scale(1.1); } }
+  h1 { font-size: 26px; margin: 0 0 8px; color: var(--pink-dark); }
+  h2 { font-size: 22px; margin: 0 0 6px; color: var(--pink-dark); }
+  p.sub { margin: 0 0 22px; opacity: .8; font-size: 15px; }
+  .label { text-align: left; font-weight: 600; font-size: 14px; margin: 18px 0 8px; }
+
+  button { font-family: inherit; cursor: pointer; border: none; }
+  .btn {
+    background: var(--pink); color: #fff; font-size: 18px; font-weight: 700;
+    padding: 14px 34px; border-radius: 999px;
+    box-shadow: 0 6px 18px rgba(255, 77, 141, .45);
+    transition: transform .15s, background .15s, box-shadow .15s;
+  }
+  .btn:active { transform: scale(.96); }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .btn.ghost { background: #fff; color: var(--pink-dark); box-shadow: 0 4px 12px rgba(224,51,111,.2); }
+  .row { display: flex; gap: 14px; justify-content: center; align-items: center; flex-wrap: wrap; min-height: 70px; }
+  #noBtn { transition: left .25s ease, top .25s ease; z-index: 5; }
+  #noBtn.runaway { position: fixed; }
+
+  .options { display: grid; gap: 12px; }
+  .opt {
+    display: flex; align-items: center; gap: 14px;
+    background: var(--pink-soft); color: var(--text);
+    border: 2px solid transparent; border-radius: 18px;
+    padding: 14px 16px; font-size: 17px; font-weight: 600; text-align: left;
+    transition: transform .15s, border-color .15s, background .15s;
+  }
+  .opt .ic { font-size: 30px; }
+  .opt:active { transform: scale(.98); }
+  .opt.sel { border-color: var(--pink); background: #fff; box-shadow: 0 4px 14px rgba(255,77,141,.25); }
+
+  input[type=text], textarea {
+    width: 100%; font-family: inherit; font-size: 16px; color: var(--text);
+    border: 2px solid var(--pink-mid); border-radius: 14px;
+    padding: 12px 14px; background: #fff; outline: none; resize: none;
+  }
+  input[type=text]:focus, textarea:focus { border-color: var(--pink); }
+  .custom { display: none; margin-top: 10px; }
+  .custom.show { display: block; animation: pop .3s ease; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-start; }
+  .chip {
+    background: var(--pink-soft); color: var(--text);
+    border: 2px solid transparent; border-radius: 12px;
+    padding: 8px 12px; font-size: 15px; font-weight: 600;
+  }
+  .chip small { display: block; font-weight: 400; font-size: 12px; opacity: .7; }
+  .chip.sel { background: var(--pink); color: #fff; }
+  .chip.sel small { opacity: .9; }
+  .times { max-height: 190px; overflow-y: auto; padding: 2px; }
+
+  .nav { margin-top: 24px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .back { background: none; color: var(--pink-dark); font-size: 15px; font-weight: 600; padding: 8px 4px; }
+  .err { color: #d11a4f; font-size: 14px; min-height: 20px; margin-top: 10px; }
+
+  .summary { text-align: left; background: var(--pink-soft); border-radius: 18px; padding: 16px 18px; margin: 4px 0 6px; line-height: 1.6; font-size: 15px; }
+  .summary b { color: var(--pink-dark); }
+
+  .progress { display: flex; gap: 6px; justify-content: center; margin-bottom: 20px; }
+  .progress i { width: 26px; height: 6px; border-radius: 3px; background: var(--pink-mid); opacity: .45; transition: .3s; }
+  .progress i.on { background: var(--pink); opacity: 1; }
+  .hidden { visibility: hidden; }
+
+  .burst { position: fixed; pointer-events: none; font-size: 26px; z-index: 50; animation: burst 1.2s ease-out forwards; }
+  @keyframes burst { to { transform: translate(var(--dx), var(--dy)) scale(.4); opacity: 0; } }
+</style>
+</head>
+<body>
+<div class="hearts" id="hearts"></div>
+
+<div class="card">
+  <div class="progress" id="progress"></div>
+
+  <!-- Шаг 1: приглашение -->
+  <section class="step active" data-step="0">
+    <div class="emoji">💌</div>
+    <h1>Зарина, привет!</h1>
+    <p class="sub">Мне очень понравилось с тобой гулять.<br>Пойдёшь со мной ещё раз?</p>
+    <div class="row" id="askRow">
+      <button class="btn" id="yesBtn">Да 💕</button>
+      <button class="btn ghost" id="noBtn">Нет</button>
+    </div>
+  </section>
+
+  <!-- Шаг 2: активность -->
+  <section class="step" data-step="1">
+    <div class="emoji">🥳</div>
+    <h2>Ура! Чем займёмся?</h2>
+    <p class="sub">Выбирай, что тебе больше по душе</p>
+    <div class="options" data-group="activity">
+      <button class="opt" data-value="Бильярд"><span class="ic">🎱</span>Бильярд</button>
+      <button class="opt" data-value="Каток"><span class="ic">⛸️</span>Каток</button>
+      <button class="opt" data-value="custom"><span class="ic">💡</span>Свой вариант</button>
+    </div>
+    <div class="custom" id="activityCustom">
+      <input type="text" id="activityText" maxlength="200" placeholder="Напиши, куда хочешь…">
+    </div>
+    <div class="err" data-err="1"></div>
+    <div class="nav"><button class="back" data-back>← Назад</button><button class="btn" data-next>Дальше</button></div>
+  </section>
+
+  <!-- Шаг 3: еда -->
+  <section class="step" data-step="2">
+    <div class="emoji">🍰</div>
+    <h2>А потом покушать?</h2>
+    <p class="sub">Куда пойдём после?</p>
+    <div class="options" data-group="food">
+      <button class="opt" data-value="Кафе"><span class="ic">☕</span>Кафе</button>
+      <button class="opt" data-value="Ресторан"><span class="ic">🍽️</span>Ресторан</button>
+      <button class="opt" data-value="custom"><span class="ic">💡</span>Свой вариант</button>
+    </div>
+    <div class="custom" id="foodCustom">
+      <input type="text" id="foodText" maxlength="200" placeholder="Напиши, где хочешь поесть…">
+    </div>
+    <div class="label">Какую еду ты любишь? 😋</div>
+    <input type="text" id="cuisine" maxlength="200" placeholder="Суши, пицца, грузинская кухня…">
+    <div class="label">Есть место, куда давно хочешь сходить?</div>
+    <textarea id="place" rows="2" maxlength="300" placeholder="Необязательно, но мне интересно 🙂"></textarea>
+    <div class="err" data-err="2"></div>
+    <div class="nav"><button class="back" data-back>← Назад</button><button class="btn" data-next>Дальше</button></div>
+  </section>
+
+  <!-- Шаг 4: дата и время -->
+  <section class="step" data-step="3">
+    <div class="emoji">📅</div>
+    <h2>Когда тебе удобно?</h2>
+    <p class="sub">Выбери день и время</p>
+    <div class="label">День</div>
+    <div class="chips" id="days"></div>
+    <div class="label" id="timeLabel" style="display:none">Время</div>
+    <div class="chips times" id="times"></div>
+    <div class="err" data-err="3"></div>
+    <div class="nav"><button class="back" data-back>← Назад</button><button class="btn" data-next>Дальше</button></div>
+  </section>
+
+  <!-- Шаг 5: итог -->
+  <section class="step" data-step="4">
+    <div class="emoji">✨</div>
+    <h2>Всё верно?</h2>
+    <p class="sub">Проверь и отправляй</p>
+    <div class="summary" id="summary"></div>
+    <div class="err" data-err="4"></div>
+    <div class="nav"><button class="back" data-back>← Назад</button><button class="btn" id="sendBtn">Отправить 💌</button></div>
+  </section>
+
+  <!-- Шаг 6: готово -->
+  <section class="step" data-step="5">
+    <div class="emoji">🥰</div>
+    <h1>Ура, ответ улетел!</h1>
+    <p class="sub">Я уже жду нашей встречи 💕<br>Скоро напишу!</p>
+  </section>
+</div>
+
+<script>
+  // ==== Настройки ====
+  const BOT_TOKEN = "9080559483:AAFtH5cozj5XguCVjDdvJ9wSSJIQiKo284Y";
+  const CHAT_ID = "504583968";
+
+  // Дни и время: [дата, подпись, начало, конец]
+  const SLOTS = [
+    ["2026-12-23", "Ср", "20:00", "23:00"],
+    ["2026-12-24", "Чт", "20:00", "23:00"],
+    ["2026-12-25", "Пт", "20:00", "23:00"],
+    ["2026-12-26", "Сб", "19:00", "23:00"],
+    ["2026-12-27", "Вс", "12:00", "23:00"],
+    ["2026-12-28", "Пн", "20:00", "23:00"],
+    ["2026-12-29", "Вт", "20:00", "23:00"],
+    ["2026-12-30", "Ср", "20:00", "23:00"],
+  ];
+
+  const state = { activity: null, activityText: "", food: null, foodText: "", cuisine: "", place: "", day: null, time: null };
+  const steps = [...document.querySelectorAll(".step")];
+  const TOTAL = 5; // шаги с прогрессом (0..4)
+  let current = 0;
+
+  // ---- сердечки на фоне ----
+  const hearts = document.getElementById("hearts");
+  const HEART_CHARS = ["💗", "💕", "💖", "🌸", "💞"];
+  for (let i = 0; i < 16; i++) {
+    const s = document.createElement("span");
+    s.textContent = HEART_CHARS[i % HEART_CHARS.length];
+    s.style.left = Math.random() * 100 + "%";
+    s.style.fontSize = 14 + Math.random() * 18 + "px";
+    s.style.animationDuration = 8 + Math.random() * 10 + "s";
+    s.style.animationDelay = -Math.random() * 15 + "s";
+    hearts.appendChild(s);
+  }
+
+  // ---- прогресс ----
+  const progress = document.getElementById("progress");
+  for (let i = 0; i < TOTAL; i++) progress.appendChild(document.createElement("i"));
+  function renderProgress() {
+    progress.classList.toggle("hidden", current === 0 || current >= TOTAL);
+    [...progress.children].forEach((el, i) => el.classList.toggle("on", i <= current));
+  }
+
+  function go(n) {
+    steps[current].classList.remove("active");
+    current = n;
+    steps[current].classList.add("active");
+    renderProgress();
+    resetNo();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+  renderProgress();
+
+  function burst(x, y) {
+    for (let i = 0; i < 14; i++) {
+      const h = document.createElement("div");
+      h.className = "burst";
+      h.textContent = HEART_CHARS[i % HEART_CHARS.length];
+      h.style.left = x + "px"; h.style.top = y + "px";
+      const a = Math.random() * Math.PI * 2, d = 60 + Math.random() * 110;
+      h.style.setProperty("--dx", Math.cos(a) * d + "px");
+      h.style.setProperty("--dy", Math.sin(a) * d + "px");
+      document.body.appendChild(h);
+      setTimeout(() => h.remove(), 1300);
+    }
+  }
+
+  // ---- шаг 1: Да / убегающее Нет ----
+  const yesBtn = document.getElementById("yesBtn");
+  const noBtn = document.getElementById("noBtn");
+  const NO_TEXTS = ["Нет", "Точно? 🥺", "Подумай ещё", "Ну пожалуйста", "Не-а 😜", "Попробуй поймать", "Ладно, жми «Да»"];
+  let noCount = 0, yesScale = 1;
+
+  function runAway(e) {
+    if (e) e.preventDefault();
+    noCount++;
+    noBtn.textContent = NO_TEXTS[Math.min(noCount, NO_TEXTS.length - 1)];
+    const r = noBtn.getBoundingClientRect();
+    if (!noBtn.classList.contains("runaway")) {
+      noBtn.style.left = r.left + "px"; noBtn.style.top = r.top + "px";
+      noBtn.classList.add("runaway");
+      void noBtn.offsetWidth;
+    }
+    const pad = 12;
+    const w = window.innerWidth, h = window.innerHeight;
+    const bw = noBtn.offsetWidth, bh = noBtn.offsetHeight;
+    const y = yesBtn.getBoundingClientRect();
+    let nx, ny, tries = 0;
+    do {
+      nx = pad + Math.random() * Math.max(1, w - bw - pad * 2);
+      ny = pad + Math.random() * Math.max(1, h - bh - pad * 2);
+      tries++;
+    } while (tries < 30 && (
+      Math.abs(nx - r.left) < 80 && Math.abs(ny - r.top) < 60 ||           // слишком близко к старому месту
+      nx < y.right + 10 && nx + bw > y.left - 10 && ny < y.bottom + 10 && ny + bh > y.top - 10 // не на кнопке «Да»
+    ));
+    noBtn.style.left = nx + "px";
+    noBtn.style.top = ny + "px";
+    yesScale = Math.min(1.6, yesScale + 0.08);
+    yesBtn.style.transform = `scale(${yesScale})`;
+  }
+  function resetNo() {
+    noBtn.classList.remove("runaway");
+    noBtn.style.left = noBtn.style.top = "";
+    noBtn.style.display = current === 0 ? "" : "none";
+  }
+  noBtn.addEventListener("mouseenter", runAway);
+  noBtn.addEventListener("touchstart", runAway, { passive: false });
+  noBtn.addEventListener("click", runAway);
+  noBtn.addEventListener("focus", () => noBtn.blur());
+  window.addEventListener("resize", () => { if (noBtn.classList.contains("runaway")) runAway(); });
+
+  yesBtn.addEventListener("click", (e) => {
+    burst(e.clientX || window.innerWidth / 2, e.clientY || window.innerHeight / 2);
+    yesBtn.style.transform = "";
+    setTimeout(() => go(1), 350);
+  });
+
+  // ---- выбор вариантов ----
+  document.querySelectorAll(".options").forEach((group) => {
+    const key = group.dataset.group;
+    const custom = document.getElementById(key + "Custom");
+    group.querySelectorAll(".opt").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        group.querySelectorAll(".opt").forEach((b) => b.classList.remove("sel"));
+        btn.classList.add("sel");
+        state[key] = btn.dataset.value;
+        const isCustom = btn.dataset.value === "custom";
+        custom.classList.toggle("show", isCustom);
+        if (isCustom) custom.querySelector("input").focus();
+        setErr(current, "");
+      });
+    });
+  });
+
+  // ---- дни и время ----
+  const daysEl = document.getElementById("days");
+  const timesEl = document.getElementById("times");
+  const timeLabel = document.getElementById("timeLabel");
+  const MONTH = "дек";
+
+  function timesBetween(from, to) {
+    const out = [];
+    let [h, m] = from.split(":").map(Number);
+    const [th, tm] = to.split(":").map(Number);
+    while (h * 60 + m <= th * 60 + tm) {
+      out.push(String(h).padStart(2, "0") + ":" + String(m).padStart(2, "0"));
+      m += 30; if (m >= 60) { m -= 60; h++; }
+    }
+    return out;
+  }
+  function dayLabel(slot) { return `${slot[1]}, ${Number(slot[0].slice(8))} ${MONTH}`; }
+
+  SLOTS.forEach((slot, idx) => {
+    const b = document.createElement("button");
+    b.className = "chip";
+    b.innerHTML = `${slot[1]}, ${Number(slot[0].slice(8))}<small>${idx === 4 ? "весь день" : "с " + slot[2]}</small>`;
+    b.addEventListener("click", () => {
+      daysEl.querySelectorAll(".chip").forEach((c) => c.classList.remove("sel"));
+      b.classList.add("sel");
+      state.day = idx; state.time = null;
+      renderTimes(slot);
+      setErr(3, "");
+    });
+    daysEl.appendChild(b);
+  });
+
+  function renderTimes(slot) {
+    timesEl.innerHTML = "";
+    timeLabel.style.display = "";
+    timesBetween(slot[2], slot[3]).forEach((t) => {
+      const b = document.createElement("button");
+      b.className = "chip";
+      b.textContent = t;
+      b.addEventListener("click", () => {
+        timesEl.querySelectorAll(".chip").forEach((c) => c.classList.remove("sel"));
+        b.classList.add("sel");
+        state.time = t;
+        setErr(3, "");
+      });
+      timesEl.appendChild(b);
+    });
+  }
+
+  // ---- навигация и проверки ----
+  function setErr(step, msg) {
+    const el = document.querySelector(`[data-err="${step}"]`);
+    if (el) el.textContent = msg;
+  }
+  function readInputs() {
+    state.activityText = document.getElementById("activityText").value.trim();
+    state.foodText = document.getElementById("foodText").value.trim();
+    state.cuisine = document.getElementById("cuisine").value.trim();
+    state.place = document.getElementById("place").value.trim();
+  }
+  function validate(step) {
+    readInputs();
+    if (step === 1) {
+      if (!state.activity) return "Выбери вариант 🙂";
+      if (state.activity === "custom" && !state.activityText) return "Напиши свой вариант 🙂";
+    }
+    if (step === 2) {
+      if (!state.food) return "Выбери, куда пойдём кушать 🙂";
+      if (state.food === "custom" && !state.foodText) return "Напиши свой вариант 🙂";
+    }
+    if (step === 3) {
+      if (state.day === null) return "Выбери день 📅";
+      if (!state.time) return "Выбери время ⏰";
+    }
+    return "";
+  }
+
+  document.querySelectorAll("[data-next]").forEach((b) => b.addEventListener("click", () => {
+    const msg = validate(current);
+    if (msg) { setErr(current, msg); return; }
+    setErr(current, "");
+    if (current === 3) renderSummary();
+    go(current + 1);
+  }));
+  document.querySelectorAll("[data-back]").forEach((b) => b.addEventListener("click", () => go(current - 1)));
+
+  function activityStr() { return state.activity === "custom" ? state.activityText : state.activity; }
+  function foodStr() { return state.food === "custom" ? state.foodText : state.food; }
+  function whenStr() { return `${dayLabel(SLOTS[state.day])} в ${state.time}`; }
+
+  function esc(s) { return s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+
+  function renderSummary() {
+    const rows = [
+      ["🎯 Чем займёмся", activityStr()],
+      ["🍽️ Где покушаем", foodStr()],
+      state.cuisine && ["😋 Любимая еда", state.cuisine],
+      state.place && ["📍 Хочет сходить", state.place],
+      ["📅 Когда", whenStr()],
+    ].filter(Boolean);
+    document.getElementById("summary").innerHTML = rows.map(([k, v]) => `<b>${k}:</b> ${esc(v)}`).join("<br>");
+  }
+
+  function buildMessage() {
+    const lines = [
+      "💌 Ответ от Зарины",
+      "",
+      "🎯 Активность: " + activityStr(),
+      "🍽️ Еда: " + foodStr(),
+    ];
+    if (state.cuisine) lines.push("😋 Любит: " + state.cuisine);
+    if (state.place) lines.push("📍 Хочет сходить: " + state.place);
+    lines.push("📅 Когда: " + whenStr());
+    if (noCount > 0) lines.push("", `(пыталась нажать «Нет» ${noCount} раз 😏)`);
+    return lines.join("\n");
+  }
+
+  // ---- отправка ----
+  const sendBtn = document.getElementById("sendBtn");
+  let sending = false;
+  sendBtn.addEventListener("click", async (e) => {
+    if (sending) return;
+    sending = true;
+    sendBtn.disabled = true;
+    sendBtn.textContent = "Отправляю…";
+    setErr(4, "");
+    try {
+      // form-urlencoded — «простой» запрос, без CORS-preflight
+      const body = new URLSearchParams({ chat_id: CHAT_ID, text: buildMessage() });
+      const res = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, { method: "POST", body });
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.description || "error");
+      burst(window.innerWidth / 2, window.innerHeight / 2);
+      go(5);
+    } catch (err) {
+      console.error(err);
+      setErr(4, "Не получилось отправить 😢 Проверь интернет и попробуй ещё раз");
+      sendBtn.disabled = false;
+      sendBtn.textContent = "Отправить 💌";
+      sending = false;
+    }
+  });
+</script>
+</body>
+</html>
